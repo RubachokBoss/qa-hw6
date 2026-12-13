@@ -1,0 +1,31 @@
+name: Static analysis
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Run checks in order and collect output
+        run: python checks.py
+      - name: Publish report
+        if: always() && hashFiles('report.md') != ''
+        run: cat report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('report.md') != ''
+        with:
+          name: static-analysis
+          path: report.md
+          if-no-files-found: error
