@@ -70,22 +70,22 @@ class TestServerClientSystem:
 
         # assert
         assert account is not None
-        assert account.active_session
+        assert type(account.active_session) is int
 
-        self.client.logout(account)
+        assert self.client.logout(account)
 
     def test_client_login_success(self):
         # arrange
         rand_value = uuid4().hex[:12]
         login = f"loginCorrectForRelogin_{rand_value}"
         account = self.client.register(login, "somePassword")
-        self.client.logout(account)
+        assert self.client.logout(account)
 
         # act
         account = self.client.login(login, "somePassword")
 
         # assert
         assert account is not None
-        assert account.active_session
+        assert type(account.active_session) is int
 
-        self.client.logout(account)
+        assert self.client.logout(account)

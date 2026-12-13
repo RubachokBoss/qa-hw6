@@ -95,8 +95,6 @@ class AccountManager:
         session = response.body
         if response.code != OperationResponse.SUCCEED or type(session) is not int:
             return OperationResponse(OperationResponse.INCORRECT_RESPONSE, response)
-        if registering and session == 0:
-            return OperationResponse(OperationResponse.INCORRECT_RESPONSE, response)
         account = Account(login)
         account.active_session = session
         account.init_data_storage(self.server_accounts_data)
@@ -104,7 +102,7 @@ class AccountManager:
 
     def call_logout(self, account: Account) -> OperationResponse:
         session = account.get_active_session()
-        if not session:
+        if session is None:
             return OperationResponse.NOT_LOGGED_RESPONSE
         response = self.server_auth_data.logout(account.get_login(), session)
         if response.code in (
